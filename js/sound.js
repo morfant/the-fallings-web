@@ -30,14 +30,39 @@ let audioUnlocked = false; // 첫 제스처가 있었는가 — sketch.js가 리
 // 보내는 요청의 응답만 달라진다. 설치 버전의 '서울 고정'은 그 방에 있는 사람들의
 // 날씨였으므로, 청취자 위치는 그 문법의 웹 일반화다. 개념: "지금 여기 이곳과 누군가의
 // 죽음이 발생한 곳의 차이" — 좋은 날씨 속의 나와 그 죽음 사이의 간극이 소리의 구조.
-// IP 추정이 실패하면 서울로 폴백(종전과 동일해질 뿐).
-let _weather = { freq2: 150, wet: 0.1, category: 0 }; // 기본값 = SynthDef 기본값
+// 실패하면 (2026-12-02 작가 결정) 서울이 아니라 **이 브라우저가 마지막으로 날씨를 받은 위치**
+// (응답의 nearest_area 좌표, localStorage `tf:wx:loc` — 이 기기 밖으로 나가지 않는다)를
+// 좌표로 다시 묻는다. 그것도 없거나 실패하면 이번 세션의 마지막 값을 유지하고, 한 번도
+// 받은 적이 없으면 어디의 날씨도 아닌 널 아일랜드(STONE.FB.nowhere 고정값)로 둔다.
+// 종전에는 오류 응답(wttr.in 과부하 시 잦음)이 서울 재시도 없이 조용히 기본값이 됐다.
+// nowhere: true = 아직 어디의 날씨도 받지 못함 → 돌 소리는 STONE.FB.nowhere(널 아일랜드 고정값).
+// 옛 착지음(?sound=thud)은 종전대로 SynthDef 기본값(category 0)을 쓴다.
+let _weather = { freq2: 150, wet: 0.1, category: 0, nowhere: true };
+const _WX_LOC_KEY = "tf:wx:loc";
+
+async function _fetchWeather(path) {
+    const r = await fetch(`https://wttr.in/${path}?format=j1`);
+    if (!r.ok) throw new Error(`wttr ${r.status}`);
+    const d = await r.json(); // 과부하 시 200 + 평문 안내가 오면 여기서 실패
+    if (!d?.current_condition?.[0]) throw new Error("wttr empty");
+    return d;
+}
 
 async function loadWeather() {
+    let d = null;
     try {
-        const r = await fetch("https://wttr.in/?format=j1")
-            .catch(() => fetch("https://wttr.in/Seoul?format=j1"));
-        const d = await r.json();
+        d = await _fetchWeather("");
+        const a = d.nearest_area?.[0];
+        if (a?.latitude && a?.longitude) {
+            try { localStorage.setItem(_WX_LOC_KEY, `${a.latitude},${a.longitude}`); } catch {}
+        }
+    } catch {
+        let loc = null;
+        try { loc = localStorage.getItem(_WX_LOC_KEY); } catch {}
+        if (loc) { try { d = await _fetchWeather(loc); } catch {} }
+    }
+    if (!d) return; // 이전 값(없으면 널 아일랜드) 유지
+    try {
         const c = d.current_condition[0];
         const temp = parseFloat(c.temp_C);
         const hum = parseFloat(c.humidity);
@@ -48,7 +73,7 @@ async function loadWeather() {
         if (desc.includes("snow") || desc.includes("sleet") || desc.includes("blizzard")) cat = 3;
         if (desc.includes("storm") || desc.includes("thunder")) cat = 4;
         if (desc.includes("fog") || desc.includes("mist") || desc.includes("haze")) cat = 5;
-        _weather = { freq2: 100 + temp * 20, wet: hum / 100, category: cat };
+        _weather = { freq2: 100 + temp * 20, wet: hum / 100, category: cat, nowhere: false };
     } catch { /* 실패 시 기본값 유지 */ }
 }
 
@@ -227,6 +252,7 @@ const _stoneBufs = new Map(); // "pid|fb|sr" → AudioBuffer
 const _WEATHER_NAMES = ["clear", "cloudy", "rainy", "snowy", "stormy", "foggy"];
 function stoneFb() {
     if (typeof STONE === "undefined") return 1;
+    if (_weather.nowhere) return STONE.FB.nowhere;
     return STONE.FB[_WEATHER_NAMES[_weather.category]] ?? STONE.FB.cloudy;
 }
 function _stoneKey(v, fb, sr) { return `${v?.pid || v?.link}|${fb}|${sr}`; }
