@@ -10,7 +10,7 @@
   "attribution": "떨어지고, 끼이고, 깔린 (이강일) — fallen-caught-crushed.work",
   "note": "언론 보도에 기반한 기록으로 전수가 아닙니다. 2025-09-01 이후 확인된 사망만 공개합니다. 각 레코드의 요약(accSummary)은 이 프로젝트가 사실만으로 새로 쓴 문장입니다."
  },
- "generatedAt": "2026-12-18T08:20:02.944Z",
+ "generatedAt": "2026-12-19T08:19:47.162Z",
  "sources": [
   {
    "name": "한겨레",
@@ -36,8 +36,8 @@
  ],
  "unit": "person",
  "collectionSince": "2025-09-01",
- "count": 438,
- "accidents": 388,
+ "count": 439,
+ "accidents": 389,
  "victims": [
   {
    "date": "2025-09-20",
@@ -4488,6 +4488,16 @@
    "link": "https://www.newsis.com/view/NISX20261218_0003914780",
    "pid": "da49fbd9d5612b4d",
    "ofDeaths": 2
+  },
+  {
+   "date": "2026-12-19",
+   "region": "인천 옹진군",
+   "accType": "매몰",
+   "age": 50,
+   "immigrant": null,
+   "accSummary": "2026년 12월 19일 낮 10시 58분, 인천 옹진군 덕적도의 체육시설 건립 공사 현장에서 50대 일용직 노동자가 배관에 맞아 다쳤다는 신고가 119에 접수됐다. 이 노동자는 배관을 들어 올리는 작업을 하던 중 와이어가 끊어지면서 변을 당한 것으로 경찰은 보고 있다. 심정지 상태였던 이 노동자에게 닥터헬기를 타고 온 의료진이 응급처치를 했지만 결국 현장에서 숨졌다.",
+   "link": "https://www.yna.co.kr/view/AKR20261219053400065",
+   "pid": "8f9607bddb861f13"
   }
  ],
  "aliases": {
